@@ -1,0 +1,872 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>The Distance Between Us</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+html,body{width:100%;height:100%;overflow:hidden;font-family:'DM Sans',sans-serif;background:#05030f;color:#f1e9ff;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;}
+:root{--a:#c084fc;--a2:#f0abfc;--gold:#fcd34d;--glow:rgba(192,132,252,.4);--txt:#f1e9ff;--muted:rgba(241,233,255,.45);}
+
+#starCanvas{position:fixed;inset:0;z-index:1;pointer-events:none;}
+#cuteLayer{position:fixed;inset:0;z-index:2;pointer-events:none;overflow:hidden;}
+#mainCanvas{position:fixed;inset:0;z-index:5;display:none;touch-action:none;}
+#mainCanvas.on{display:block;}
+#constellationCanvas{position:fixed;inset:0;z-index:42;display:none;touch-action:none;cursor:crosshair;}
+#constellationCanvas.on{display:block;}
+#confettiCanvas{position:fixed;inset:0;z-index:55;pointer-events:none;}
+#sunrise{position:fixed;inset:0;z-index:3;opacity:0;pointer-events:none;background:radial-gradient(ellipse at 50% 110%,#f97316 0%,#7c1e6f 35%,#1a0533 65%,#05030f 100%);transition:opacity 3s ease;}
+#sunrise.on{opacity:.65;}
+#progress{position:fixed;bottom:0;left:0;height:2px;width:0%;z-index:60;pointer-events:none;background:linear-gradient(90deg,var(--a),var(--a2),var(--gold));box-shadow:0 0 10px var(--glow);transition:width .5s ease;}
+
+/* INTRO */
+#intro{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;transition:opacity 1.4s ease;}
+#intro.gone{opacity:0;pointer-events:none;}
+.iq{font-family:'Cormorant Garamond',serif;font-size:clamp(1.4rem,4vw,2.6rem);font-weight:300;font-style:italic;line-height:1.65;letter-spacing:.02em;max-width:600px;opacity:0;transform:translateY(16px);transition:opacity 1.4s ease,transform 1.4s ease;}
+.iq.v{opacity:1;transform:translateY(0);}
+.iq.em{font-style:normal;font-weight:400;color:var(--a2);margin-top:.5em;}
+#beginBtn{margin-top:3rem;opacity:0;transition:opacity 1.5s ease;display:flex;flex-direction:column;align-items:center;gap:10px;cursor:pointer;}
+#beginBtn.v{opacity:1;}
+.bdot{width:16px;height:16px;border-radius:50%;background:var(--a);box-shadow:0 0 20px var(--glow),0 0 40px var(--glow);animation:pulse 2s ease-in-out infinite;}
+#beginBtn span{font-size:.7rem;letter-spacing:.25em;text-transform:uppercase;color:var(--muted);}
+@keyframes pulse{0%,100%{transform:scale(1);}50%{transform:scale(1.3);}}
+
+/* HUD */
+#hud{position:fixed;top:0;left:0;right:0;z-index:15;display:flex;justify-content:space-between;align-items:flex-start;padding:18px 28px;pointer-events:none;opacity:0;transition:opacity 1s ease;}
+#hud.v{opacity:1;}
+.hs .hl{font-size:.58rem;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);margin-bottom:3px;}
+.hs .hv{font-family:'Cormorant Garamond',serif;font-size:clamp(.82rem,2vw,1.1rem);color:var(--a2);font-weight:300;}
+
+#hint{position:fixed;bottom:24px;left:0;right:0;text-align:center;z-index:15;pointer-events:none;opacity:0;transition:opacity .8s ease;}
+#hint.v{opacity:1;}
+#hint p{font-size:.68rem;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);}
+
+#dtt{position:fixed;z-index:20;pointer-events:none;background:rgba(8,4,26,.9);border:1px solid rgba(192,132,252,.2);border-radius:12px;padding:12px 18px;opacity:0;transition:opacity .25s ease;backdrop-filter:blur(10px);text-align:center;}
+#dtt .dk{font-family:'Cormorant Garamond',serif;font-size:1.3rem;font-weight:300;color:var(--a2);display:block;}
+#dtt .dd{font-size:.62rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-top:4px;display:block;}
+
+/* MEMORY MODAL */
+#mem{position:fixed;inset:0;z-index:45;display:flex;align-items:center;justify-content:center;padding:20px;pointer-events:none;opacity:0;transition:opacity .5s ease;background:rgba(5,3,15,.6);backdrop-filter:blur(4px);}
+#mem.v{opacity:1;pointer-events:all;}
+.mc2{background:rgba(8,4,26,.96);border:1px solid rgba(192,132,252,.25);border-radius:20px;padding:36px 42px;max-width:420px;width:100%;text-align:center;box-shadow:0 0 60px rgba(192,132,252,.15);transform:translateY(22px) scale(.96);transition:transform .5s cubic-bezier(.34,1.56,.64,1);}
+#mem.v .mc2{transform:translateY(0) scale(1);}
+.mi{font-size:1.8rem;margin-bottom:14px;filter:drop-shadow(0 0 8px var(--a));}
+.mt2{font-family:'Cormorant Garamond',serif;font-size:clamp(1.2rem,3.5vw,1.7rem);font-weight:300;font-style:italic;color:var(--a2);margin-bottom:12px;}
+.mb2{font-size:.86rem;line-height:1.85;color:rgba(241,233,255,.68);font-weight:300;}
+.mx{margin-top:26px;display:inline-block;font-size:.62rem;letter-spacing:.22em;text-transform:uppercase;color:var(--muted);cursor:pointer;padding:8px 20px;border:1px solid rgba(192,132,252,.2);border-radius:30px;transition:all .3s ease;}
+.mx:hover{color:var(--a2);border-color:rgba(192,132,252,.5);}
+
+/* OVERLAYS */
+.overlay{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;pointer-events:none;opacity:0;transition:opacity 1.2s ease;}
+.overlay.v{opacity:1;pointer-events:all;}
+
+/* TENSION */
+#tension{z-index:36;background:rgba(2,1,8,.84);}
+.tt2{font-family:'Cormorant Garamond',serif;font-size:clamp(1.3rem,4vw,2.1rem);font-style:italic;font-weight:300;color:var(--txt);line-height:1.7;max-width:480px;opacity:0;transition:opacity 1.5s ease;}
+.tt2.v{opacity:1;}
+#holdBtn{margin-top:2.8rem;width:110px;height:110px;border-radius:50%;border:2px solid rgba(192,132,252,.35);display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;position:relative;overflow:hidden;opacity:0;transition:opacity 1s ease .8s;}
+#holdBtn.v{opacity:1;}
+#holdBtn .hl2{font-size:.58rem;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);z-index:1;position:relative;}
+#holdFill{position:absolute;bottom:0;left:0;right:0;height:0%;background:linear-gradient(0deg,rgba(192,132,252,.35),rgba(240,171,252,.1));transition:height .05s linear;}
+.tsub{margin-top:14px;font-size:.63rem;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);opacity:0;transition:opacity 1s ease 1.4s;}
+.tsub.v{opacity:1;}
+
+/* BREATH */
+#breathScene{z-index:37;background:rgba(2,1,8,.88);}
+.bTitle{font-family:'Cormorant Garamond',serif;font-size:clamp(1.2rem,3.5vw,2rem);font-style:italic;font-weight:300;color:var(--txt);line-height:1.7;max-width:460px;opacity:0;transition:opacity 1.5s ease;margin-bottom:2.5rem;white-space:pre-line;}
+.bTitle.v{opacity:1;}
+#breathRing{position:relative;width:140px;height:140px;opacity:0;transition:opacity 1s ease .5s;cursor:pointer;}
+#breathRing.v{opacity:1;}
+.bRingOuter{position:absolute;inset:0;border-radius:50%;border:2px solid rgba(192,132,252,.25);}
+.bRingInner{position:absolute;inset:16px;border-radius:50%;background:radial-gradient(circle,rgba(192,132,252,.15) 0%,transparent 70%);border:1.5px solid rgba(192,132,252,.4);}
+.bCounter{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:'Cormorant Garamond',serif;font-size:1.8rem;font-weight:300;color:var(--a2);}
+.bSub{margin-top:1.8rem;font-size:.63rem;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);opacity:0;transition:opacity 1s ease 1s;}
+.bSub.v{opacity:1;}
+
+/* WHISPER */
+#whisperScene{z-index:38;background:transparent;pointer-events:none;}
+#whisperScene.v{pointer-events:all;}
+.whisperBubble{position:fixed;font-family:'Cormorant Garamond',serif;font-style:italic;font-weight:300;font-size:clamp(.9rem,2.5vw,1.4rem);color:rgba(240,171,252,.9);cursor:pointer;text-shadow:0 0 20px rgba(192,132,252,.6);white-space:nowrap;z-index:39;}
+.whisperBubble.caught{transform:scale(1.3)!important;opacity:0!important;transition:opacity .5s ease,transform .5s ease!important;}
+
+/* CONSTELLATION */
+#constellationScene{z-index:39;background:rgba(2,1,8,.75);pointer-events:none!important;}
+#constellationScene.v{pointer-events:none!important;}
+.cTitle{font-family:'Cormorant Garamond',serif;font-size:clamp(1.2rem,3.5vw,2rem);font-style:italic;font-weight:300;color:var(--txt);line-height:1.7;max-width:460px;opacity:0;transition:opacity 1.5s ease;pointer-events:none;}
+.cTitle.v{opacity:1;}
+#cSub{position:fixed;bottom:30px;left:0;right:0;text-align:center;font-size:.68rem;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);z-index:41;pointer-events:none;opacity:0;transition:opacity 1s ease;}
+#cSub.v{opacity:1;}
+
+/* FINAL */
+#final{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:28px;pointer-events:none;opacity:0;transition:opacity 1.5s ease;}
+#final.v{opacity:1;pointer-events:all;}
+.fg{width:clamp(70px,15vw,120px);height:clamp(70px,15vw,120px);border-radius:50%;background:radial-gradient(circle,#fff8 0%,var(--a2) 30%,var(--a) 60%,transparent 80%);box-shadow:0 0 60px var(--a2),0 0 120px var(--a),0 0 200px rgba(192,132,252,.25);animation:breathe 3s ease-in-out infinite;margin:0 auto 2.5rem;}
+@keyframes breathe{0%,100%{transform:scale(1)}50%{transform:scale(1.09)}}
+.fl1{font-family:'Cormorant Garamond',serif;font-size:clamp(1.25rem,4vw,2.2rem);font-weight:300;line-height:1.7;color:var(--txt);max-width:520px;}
+.fl2{font-family:'Cormorant Garamond',serif;font-size:clamp(.95rem,2.4vw,1.25rem);font-weight:300;font-style:italic;color:var(--a2);max-width:420px;margin:1.4rem auto 2.8rem;line-height:1.75;}
+.fbtn{display:inline-block;padding:13px 36px;border-radius:50px;background:linear-gradient(135deg,rgba(192,132,252,.15),rgba(240,171,252,.08));border:1px solid rgba(192,132,252,.35);font-size:.75rem;letter-spacing:.18em;text-transform:uppercase;color:var(--a2);cursor:pointer;transition:all .4s ease;}
+.fbtn:hover{background:rgba(192,132,252,.25);transform:translateY(-2px);}
+
+/* EPILOGUE */
+#epilogue{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:28px;pointer-events:none;opacity:0;transition:opacity 1.5s ease;}
+#epilogue.v{opacity:1;}
+.etit{font-size:.7rem;letter-spacing:.22em;text-transform:uppercase;color:var(--muted);margin-bottom:2.2rem;}
+.emsg{font-family:'Cormorant Garamond',serif;font-size:clamp(1.1rem,3.2vw,1.8rem);font-style:italic;font-weight:300;line-height:1.85;max-width:540px;color:var(--txt);}
+.esig{margin-top:2.2rem;font-size:.68rem;letter-spacing:.22em;text-transform:uppercase;color:var(--muted);}
+
+/* TOAST */
+#toast{position:fixed;bottom:58px;left:50%;transform:translateX(-50%) translateY(18px);z-index:70;opacity:0;transition:all .5s ease;background:rgba(8,4,26,.94);border:1px solid rgba(192,132,252,.25);border-radius:50px;padding:11px 26px;font-family:'Cormorant Garamond',serif;font-style:italic;font-size:.95rem;color:var(--a2);white-space:nowrap;backdrop-filter:blur(10px);}
+#toast.v{opacity:1;transform:translateX(-50%) translateY(0);}
+
+/* CUTE CHARACTERS */
+.cute-char{position:absolute;pointer-events:none;animation:floatAcross linear forwards;}
+@keyframes floatAcross{
+  0%{transform:translateX(0) translateY(0);}
+  20%{transform:translateX(20vw) translateY(-30px);}
+  40%{transform:translateX(40vw) translateY(10px);}
+  60%{transform:translateX(60vw) translateY(-20px);}
+  80%{transform:translateX(80vw) translateY(15px);}
+  100%{transform:translateX(110vw) translateY(0);}
+}
+
+@media(max-width:480px){.mc2{padding:28px 22px;}#hud{padding:12px 16px;}#holdBtn{width:96px;height:96px;}#breathRing{width:120px;height:120px;}}
+</style>
+</head>
+<body>
+
+<canvas id="starCanvas"></canvas>
+<div id="cuteLayer"></div>
+<canvas id="mainCanvas"></canvas>
+<canvas id="constellationCanvas"></canvas>
+<canvas id="confettiCanvas"></canvas>
+<div id="sunrise"></div>
+<div id="progress"></div>
+
+<!-- INTRO -->
+<div id="intro">
+  <p class="iq" id="iq1">They said distance makes things harder.</p>
+  <p class="iq em" id="iq2">But we made it work :D.</p>
+  <div id="beginBtn"><div class="bdot"></div><span>Click to begin our beutiful journey</span></div>
+</div>
+
+<!-- HUD -->
+<div id="hud">
+  <div class="hs"><div class="hl">Distance</div><div class="hv" id="hudDist">11,020 km</div></div>
+  <div class="hs"><div class="hl">Days loving you</div><div class="hv" id="hudDays">—</div></div>
+  <div class="hs"><div class="hl">Time apart</div><div class="hv">9 hours</div></div>
+</div>
+<div id="hint"><p id="hintTxt">Click the glowing line to close the distance</p></div>
+<div id="dtt"><span class="dk">11,020 km</span><span class="dd" id="dttD"></span></div>
+
+<!-- MEMORY MODAL -->
+<div id="mem">
+  <div class="mc2">
+    <div class="mi">✦</div>
+    <h2 class="mt2" id="mTitle"></h2>
+    <p class="mb2" id="mBody"></p>
+    <div class="mx" id="mClose">Continue the journey</div>
+  </div>
+</div>
+
+<!-- TENSION -->
+<div id="tension" class="overlay">
+  <p class="tt2" id="tTxt">There were nights we almost let distance win.</p>
+  <div id="holdBtn"><div id="holdFill"></div><span class="hl2">Hold</span></div>
+  <p class="tsub" id="tSub">Hold the light for 3 seconds</p>
+</div>
+
+<!-- BREATH SYNC -->
+<div id="breathScene" class="overlay">
+  <p class="bTitle" id="bTitle">Close your eyes for a moment.\nNow breathe with me.</p>
+  <div id="breathRing">
+    <div class="bRingOuter"></div>
+    <div class="bRingInner" id="bInner"></div>
+    <div class="bCounter" id="bCount">3</div>
+  </div>
+  <p class="bSub" id="bSub">Tap the circle each time it pulses — 3 times</p>
+</div>
+
+<!-- WHISPER -->
+<div id="whisperScene" class="overlay"></div>
+
+<!-- CONSTELLATION -->
+<div id="constellationScene" class="overlay">
+  <p class="cTitle" id="cTitle">These are our memories.<br>Connect them.</p>
+</div>
+<p id="cSub">Draw a line through the stars</p>
+
+<!-- FINAL -->
+<div id="final">
+  <div class="fg"></div>
+  <p class="fl1" id="fL1"></p>
+  <p class="fl2" id="fL2"></p>
+  <div class="fbtn" id="nextBtn">Here's to another year ❤️</div>
+</div>
+
+<!-- EPILOGUE -->
+<div id="epilogue">
+  <p class="etit">— For you, always —</p>
+  <p class="emsg" id="eMsg"></p>
+  <p class="esig">— Your husband :p</p>
+</div>
+
+<div id="toast"></div>
+
+<script>
+/* ══════════════════════════════
+   CONFIG
+══════════════════════════════ */
+const C = {
+  herName:"My love", myName:"MOODY",
+  distanceKm:11020,
+  anniversaryDate:"2023-03-05",
+  memories:[
+    {title:"The first late night call",body:"You were supposed to sleep early. I was supposed to let you. Neither of us hung up. We talked for hours and i will always cherish that moment my love."},
+    {title:"The arguments we survived",body:"We said things in that silence that scared us both. But we came back. We always come back. That's when I knew this was different — we choose each other even when it's hard."},
+    {title:"The day I realized I loved you",body:"You weren't doing anything extraordinary. You were just being yourself. And something in me went quiet, that's when i knew i have met the love of my life."},
+    {title:"The moment we met",body:"I still can't believe all this happened because you decided to hump me on roblox LOL."},
+    {title:"Every good morning across the ocean",body:"You have no idea how many bad mornings you quietly fixed by being the first thing I saw on my screen. Eleven thousand kilometres was never strong enough to stop you from reaching me."},
+    {title:"The future I started planning with you in it",body:"I always plan our future, even when i'm outside i always tell myself man i can't wait to do all this with her."}
+  ],
+  whispers:["I think about you constantly.","You're my favourite person.","This distance is nothing for us.","I'd choose you again.","I Love you so much baby."],
+  finalMsg:"Distance was never between us.\nIt was just space\nwaiting for our future.",
+  walkingMsg:"No matter how long it takes,\nI will always love you and wait till the day we meet my love.",
+  epilogueMsg:"You are the reason I believe in the kind of love\npeople write poems about, make films about,\nand wait their whole lives to feel.\n\nThree years. Every single day was worth it.\n\nI found it. I found you.\n\nHappy Anniversary, my love.",
+  easterEgg:"I still get nervous around you. ✦"
+};
+
+/* ══════════════════════════════
+   STATE
+══════════════════════════════ */
+let W,H,dotA,dotB;
+let memStars=[], particles=[], rain=[], raining=false;
+
+// Phase: intro | main | tension | breath | whisper | constellation | climax | final | epilogue
+let phase='intro';
+let clicks=0;
+const TOTAL=42;
+let dist=1.0;
+
+// Gate flags — each gate fires ONCE
+let gate1=false; // tension     fires at dist <= .60
+let gate2=false; // breath      fires at dist <= .38
+let gate3=false; // whisper     fires at dist <= .25
+let gate4=false; // constellation fires at dist <= .14
+
+let mydotTaps=0;
+let holdTimer=0,holdIv=null,holdOn=false;
+let lineFlash=0;
+let MX=0,MY=0;
+
+// Breath
+let breathPeak=false,breathTaps=0,breathAnimFrame=null;
+// Whisper
+let whisperCaught=0;
+// Constellation
+let cStarsCopy=[],cVisited=[],cIsDown=false,cDrawPath=[];
+
+/* ══════════════════════════════
+   HELPERS
+══════════════════════════════ */
+function days(){const d=Math.floor((Date.now()-new Date(C.anniversaryDate))/86400000);return d>0?d.toLocaleString():"1";}
+function typeEl(id,txt,spd,cb){
+  const el=document.getElementById(id);
+  el.innerHTML='';let i=0;
+  const iv=setInterval(()=>{
+    if(i<txt.length){
+      const ch=txt[i++];
+      if(ch==='\n') el.innerHTML+='<br>';
+      else el.innerHTML+=ch==='<'?'&lt;':ch==='>'?'&gt;':ch==='&'?'&amp;':ch;
+    } else {clearInterval(iv);if(cb)cb();}
+  },spd);
+}
+function toast(msg,dur=3600){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('v');setTimeout(()=>t.classList.remove('v'),dur);}
+function show(id){document.getElementById(id).classList.add('v');}
+function hide(id){document.getElementById(id).classList.remove('v');}
+function setHint(txt){document.getElementById('hintTxt').textContent=txt;}
+
+/* ══════════════════════════════
+   STAR BACKGROUND
+══════════════════════════════ */
+const sc=document.getElementById('starCanvas'),scx=sc.getContext('2d');
+let bgStars=[];
+function initBg(){
+  sc.width=innerWidth;sc.height=innerHeight;bgStars=[];
+  const n=Math.floor(sc.width*sc.height/3000);
+  for(let i=0;i<n;i++) bgStars.push({x:Math.random()*sc.width,y:Math.random()*sc.height,r:.2+Math.random()*1.1,ph:Math.random()*Math.PI*2,sp:.002+Math.random()*.003,dr:(Math.random()-.5)*.022});
+}
+function drawBg(){
+  scx.clearRect(0,0,sc.width,sc.height);
+  bgStars.forEach(s=>{
+    s.ph+=s.sp;s.x+=s.dr;
+    if(s.x<0)s.x=sc.width;if(s.x>sc.width)s.x=0;
+    const a=(Math.sin(s.ph)*.38+.5)*(raining?.28:.82);
+    scx.beginPath();scx.arc(s.x,s.y,s.r,0,Math.PI*2);scx.fillStyle=`rgba(215,205,255,${a})`;scx.fill();
+  });
+  requestAnimationFrame(drawBg);
+}
+
+/* ══════════════════════════════
+   CUTE CHARACTERS (Hello Kitty + Pusheen)
+══════════════════════════════ */
+// SVG strings for Hello Kitty and Pusheen drawn inline
+const HK_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80" width="52" height="52">
+  <!-- Head -->
+  <ellipse cx="40" cy="40" rx="28" ry="26" fill="#fff" stroke="rgba(255,182,193,.6)" stroke-width="1.5"/>
+  <!-- Ears -->
+  <polygon points="18,20 12,6 28,14" fill="#fff" stroke="rgba(255,182,193,.6)" stroke-width="1.5"/>
+  <polygon points="62,20 68,6 52,14" fill="#fff" stroke="rgba(255,182,193,.6)" stroke-width="1.5"/>
+  <!-- Ear pink -->
+  <polygon points="19,19 14,9 26,15" fill="rgba(255,182,193,.7)"/>
+  <polygon points="61,19 66,9 54,15" fill="rgba(255,182,193,.7)"/>
+  <!-- Eyes -->
+  <circle cx="30" cy="38" r="3.5" fill="#222"/>
+  <circle cx="50" cy="38" r="3.5" fill="#222"/>
+  <circle cx="31.5" cy="36.5" r="1" fill="#fff"/>
+  <circle cx="51.5" cy="36.5" r="1" fill="#fff"/>
+  <!-- Nose -->
+  <ellipse cx="40" cy="44" rx="3" ry="2" fill="rgba(255,182,193,.9)"/>
+  <!-- Whiskers left -->
+  <line x1="10" y1="40" x2="32" y2="43" stroke="#ccc" stroke-width="1"/>
+  <line x1="10" y1="46" x2="32" y2="46" stroke="#ccc" stroke-width="1"/>
+  <!-- Whiskers right -->
+  <line x1="70" y1="40" x2="48" y2="43" stroke="#ccc" stroke-width="1"/>
+  <line x1="70" y1="46" x2="48" y2="46" stroke="#ccc" stroke-width="1"/>
+  <!-- Bow -->
+  <ellipse cx="62" cy="19" rx="7" ry="5" fill="rgba(255,105,180,.8)" transform="rotate(-15,62,19)"/>
+  <ellipse cx="72" cy="15" rx="7" ry="5" fill="rgba(255,105,180,.8)" transform="rotate(-15,72,15)"/>
+  <circle cx="67" cy="17" r="3" fill="rgba(255,20,147,.8)"/>
+  <!-- Body hint -->
+  <ellipse cx="40" cy="66" rx="18" ry="12" fill="#fff" stroke="rgba(255,182,193,.4)" stroke-width="1"/>
+  <line x1="40" y1="55" x2="40" y2="72" stroke="rgba(200,200,200,.5)" stroke-width="1"/>
+  <line x1="26" y1="62" x2="54" y2="62" stroke="rgba(200,200,200,.5)" stroke-width="1"/>
+</svg>`;
+
+const PUSHEEN_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 90 70" width="64" height="50">
+  <!-- Body -->
+  <ellipse cx="42" cy="42" rx="30" ry="22" fill="#b5b5c8"/>
+  <!-- Stripes -->
+  <ellipse cx="42" cy="36" rx="20" ry="4" fill="#9898b0" opacity=".5"/>
+  <ellipse cx="42" cy="44" rx="22" ry="3.5" fill="#9898b0" opacity=".4"/>
+  <!-- Head -->
+  <circle cx="66" cy="32" r="19" fill="#b5b5c8"/>
+  <!-- Ears -->
+  <polygon points="57,16 52,5 63,12" fill="#b5b5c8"/>
+  <polygon points="76,16 81,5 70,12" fill="#b5b5c8"/>
+  <polygon points="58,16 54,8 63,13" fill="rgba(220,170,190,.7)"/>
+  <polygon points="75,16 79,8 70,13" fill="rgba(220,170,190,.7)"/>
+  <!-- Eyes closed/squint — classic pusheen sleepy look -->
+  <path d="M58,30 Q61,27 64,30" stroke="#555" stroke-width="2" fill="none" stroke-linecap="round"/>
+  <path d="M68,30 Q71,27 74,30" stroke="#555" stroke-width="2" fill="none" stroke-linecap="round"/>
+  <!-- Nose -->
+  <ellipse cx="66" cy="36" rx="2.5" ry="1.5" fill="rgba(255,182,193,.9)"/>
+  <!-- Mouth -->
+  <path d="M63,38 Q66,41 69,38" stroke="#888" stroke-width="1.2" fill="none" stroke-linecap="round"/>
+  <!-- Whiskers -->
+  <line x1="44" y1="34" x2="60" y2="36" stroke="#999" stroke-width="1"/>
+  <line x1="44" y1="38" x2="60" y2="38" stroke="#999" stroke-width="1"/>
+  <line x1="72" y1="36" x2="88" y2="34" stroke="#999" stroke-width="1"/>
+  <line x1="72" y1="38" x2="88" y2="38" stroke="#999" stroke-width="1"/>
+  <!-- Tail -->
+  <path d="M14,42 Q2,28 10,18 Q18,8 14,0" stroke="#b5b5c8" stroke-width="7" fill="none" stroke-linecap="round"/>
+  <!-- Paws -->
+  <ellipse cx="25" cy="60" rx="9" ry="6" fill="#b5b5c8"/>
+  <ellipse cx="44" cy="62" rx="9" ry="6" fill="#b5b5c8"/>
+  <ellipse cx="63" cy="60" rx="7" ry="5" fill="#b5b5c8"/>
+  <!-- Toe lines -->
+  <line x1="22" y1="63" x2="22" y2="67" stroke="#9898b0" stroke-width="1.2"/>
+  <line x1="25" y1="64" x2="25" y2="68" stroke="#9898b0" stroke-width="1.2"/>
+  <line x1="28" y1="63" x2="28" y2="67" stroke="#9898b0" stroke-width="1.2"/>
+  <!-- Blush -->
+  <ellipse cx="58" cy="40" rx="5" ry="3" fill="rgba(255,182,193,.35)"/>
+  <ellipse cx="74" cy="40" rx="5" ry="3" fill="rgba(255,182,193,.35)"/>
+</svg>`;
+
+const STAR_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" width="28" height="28">
+  <text y="30" font-size="28" opacity=".7">⭐</text>
+</svg>`;
+
+const HEART_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" width="26" height="26">
+  <text y="30" font-size="26" opacity=".6">💜</text>
+</svg>`;
+
+const chars = [
+  {svg:HK_SVG,   label:'hk'},
+  {svg:PUSHEEN_SVG, label:'pu'},
+  {svg:HK_SVG,   label:'hk2'},
+  {svg:PUSHEEN_SVG, label:'pu2'},
+  {svg:STAR_SVG, label:'st'},
+  {svg:HEART_SVG,label:'he'},
+];
+
+function spawnCuteChar(){
+  const layer=document.getElementById('cuteLayer');
+  const pick=chars[Math.floor(Math.random()*chars.length)];
+  const div=document.createElement('div');
+  div.className='cute-char';
+  div.innerHTML=pick.svg;
+
+  // Random vertical position (avoid HUD top area)
+  const yPct=15+Math.random()*70;
+  div.style.top=yPct+'%';
+  div.style.left='-80px';
+
+  // Duration 12–22s
+  const dur=(12+Math.random()*10)+'s';
+  div.style.animationDuration=dur;
+
+  // Slight vertical wobble via random CSS custom property
+  const wobble=(Math.random()-.5)*60;
+  div.style.setProperty('--wobble', wobble+'px');
+
+  // Flip randomly
+  if(Math.random()>.5) div.style.transform='scaleX(-1)';
+
+  // Opacity
+  div.style.opacity=(0.55+Math.random()*.35)+'';
+
+  layer.appendChild(div);
+  // Remove after animation ends
+  setTimeout(()=>div.remove(), parseFloat(dur)*1000+500);
+}
+
+// Spawn cute chars periodically
+function startCuteChars(){
+  spawnCuteChar();
+  const next=(25000+Math.random()*20000);
+  setTimeout(startCuteChars, next);
+}
+
+/* ══════════════════════════════
+   INTRO
+══════════════════════════════ */
+function bootIntro(){
+  document.getElementById('hudDays').textContent=days();
+  setTimeout(()=>show('iq1'),800);
+  setTimeout(()=>show('iq2'),2600);
+  setTimeout(()=>show('beginBtn'),4200);
+}
+document.getElementById('beginBtn').addEventListener('click',goMain);
+function goMain(){
+  document.getElementById('intro').classList.add('gone');
+  setTimeout(()=>{
+    document.getElementById('intro').style.display='none';
+    phase='main';startCanvas();show('hud');show('hint');
+  },1400);
+}
+
+/* ══════════════════════════════
+   MAIN CANVAS
+══════════════════════════════ */
+const mc=document.getElementById('mainCanvas'),ctx=mc.getContext('2d');
+function startCanvas(){
+  sizeCanvas();mc.classList.add('on');
+  mc.addEventListener('click',onCClick);
+  mc.addEventListener('touchend',onCTouch,{passive:false});
+  mc.addEventListener('mousemove',onCMove);
+  mc.addEventListener('touchmove',onCTMove,{passive:false});
+  requestAnimationFrame(frame);
+}
+function sizeCanvas(){
+  W=mc.width=innerWidth;H=mc.height=innerHeight;
+  const m=W<520?W*.1:W*.15;
+  if(!dotA){
+    dotA={x:m,y:H*.5,label:C.herName};
+    dotB={x:W-m,y:H*.5,label:C.myName};
+  } else {
+    const full=W*(W<520?.8:.70);
+    const span=Math.max(full*dist,dist>0.03?80:0);
+    dotA.x=W/2-span/2;dotB.x=W/2+span/2;dotA.y=dotB.y=H*.5;
+  }
+}
+
+/* ── Geometry ── */
+function onLine(px,py){
+  if(!dotA||!dotB)return false;
+  const dx=dotB.x-dotA.x,dy=dotB.y-dotA.y,l2=dx*dx+dy*dy;
+  // When dots close together (< 120px apart) use large midpoint zone
+  if(l2<14400){const mx2=(dotA.x+dotB.x)/2,my2=(dotA.y+dotB.y)/2;return Math.sqrt((px-mx2)**2+(py-my2)**2)<70;}
+  const t=Math.max(0,Math.min(1,((px-dotA.x)*dx+(py-dotA.y)*dy)/l2));
+  return Math.sqrt((dotA.x+t*dx-px)**2+(dotA.y+t*dy-py)**2)<44;
+}
+function onDot(px,py,d){return Math.sqrt((px-d.x)**2+(py-d.y)**2)<44;}
+function onStar(px,py){for(let i=0;i<memStars.length;i++){const s=memStars[i];if(Math.sqrt((px-s.x)**2+(py-s.y)**2)<26)return i;}return -1;}
+
+/* ── Input ── */
+function onCMove(e){
+  MX=e.clientX;MY=e.clientY;
+  const hit=onLine(MX,MY)||onDot(MX,MY,dotA)||onDot(MX,MY,dotB);
+  mc.style.cursor=hit?'pointer':'crosshair';
+  const tt=document.getElementById('dtt');
+  if(onLine(MX,MY)){tt.style.left=(MX+16)+'px';tt.style.top=(MY-68)+'px';tt.style.opacity='1';document.getElementById('dttD').textContent=days()+' days loving you';}
+  else tt.style.opacity='0';
+}
+function onCTMove(e){e.preventDefault();if(e.touches[0]){MX=e.touches[0].clientX;MY=e.touches[0].clientY;}}
+function onCTouch(e){e.preventDefault();const t=e.changedTouches[0];if(t)interact(t.clientX,t.clientY);}
+function onCClick(e){interact(e.clientX,e.clientY);}
+
+function interact(px,py){
+  if(phase!=='main')return;
+
+  // Memory star check
+  const si=onStar(px,py);
+  if(si>=0){openMem(si);return;}
+
+  // When dots are very close (near end), treat entire center zone as a line click
+  const dotDist=Math.sqrt((dotB.x-dotA.x)**2+(dotB.y-dotA.y)**2);
+  const nearEnd=dotDist<120;
+
+  // Easter egg only works when NOT near end
+  if(!nearEnd&&onDot(px,py,dotB)){
+    mydotTaps++;burst(px,py,'rgba(192,132,252,.9)');
+    if(mydotTaps>=5){toast(C.easterEgg);mydotTaps=0;}
+    return;
+  }
+  if(!nearEnd&&onDot(px,py,dotA)){burst(px,py,'rgba(240,171,252,.9)');return;}
+
+  // Line click — also fires if near end and clicking anywhere near dots
+  const lineHit=onLine(px,py);
+  const endZoneHit=nearEnd&&(onDot(px,py,dotA)||onDot(px,py,dotB));
+
+  if(lineHit||endZoneHit){
+    clicks++;lineFlash=1.0;
+    dist=Math.max(0,1-clicks/TOTAL);
+
+    // Move dots — keep 70px gap until last 3 clicks, then fully close
+    const full=W*(W<520?.8:.70);
+    const raw=full*dist;
+    const span=(clicks<TOTAL-3)?Math.max(raw,70):raw;
+    dotA.x=W/2-span/2;dotB.x=W/2+span/2;
+
+    document.getElementById('hudDist').textContent=Math.round(C.distanceKm*dist).toLocaleString()+' km';
+    document.getElementById('progress').style.width=((1-dist)*100)+'%';
+
+    if(clicks%6===0&&memStars.length<C.memories.length)spawnStar();
+    burst(px,py,'rgba(192,132,252,.85)');
+
+    // GATES — each fires exactly once
+    if(!gate1&&dist<=.60){gate1=true;startTension();return;}
+    if(!gate2&&dist<=.38){gate2=true;startBreath();return;}
+    if(!gate3&&dist<=.25){gate3=true;startWhisper();return;}
+    if(!gate4&&dist<=.14){gate4=true;startConstellation();return;}
+    if(clicks>=TOTAL||dist<=.02)climax();
+  }
+}
+
+/* ── Memory stars — spread across whole screen, NOT near line ── */
+function spawnStar(){
+  const idx=memStars.length;
+  // Random position anywhere on screen, avoiding edges and HUD area
+  const sx=W*.1+Math.random()*W*.8;
+  const sy=H*.15+Math.random()*H*.7;
+  memStars.push({x:sx,y:sy,r:0,alpha:0,idx});
+}
+
+function burst(x,y,col){for(let i=0;i<10;i++){const a=Math.random()*Math.PI*2,sp=1.5+Math.random()*3;particles.push({x,y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,life:1,col});}}
+
+/* ══════════════════════════════
+   DRAW LOOP
+══════════════════════════════ */
+function frame(){
+  ctx.clearRect(0,0,W,H);
+  const t=Date.now()*.001;
+  if(raining)drawRain();
+  if(dotA&&dotB&&dist>0.005){drawLine(t);drawBead(t);}
+  if(dotA)drawDot(dotA,0,t);
+  if(dotB)drawDot(dotB,1,t);
+  drawMemStars(t);drawParts();
+  if(lineFlash>0)lineFlash-=.022;
+  requestAnimationFrame(frame);
+}
+function drawLine(t){
+  const g=lineFlash>.01?.5+lineFlash*.5:.38+Math.sin(t*1.1)*.2;
+  ctx.save();ctx.filter='blur(5px)';
+  const g1=ctx.createLinearGradient(dotA.x,0,dotB.x,0);
+  g1.addColorStop(0,'rgba(192,132,252,0)');g1.addColorStop(.3,`rgba(192,132,252,${g})`);g1.addColorStop(.7,`rgba(240,171,252,${g})`);g1.addColorStop(1,'rgba(240,171,252,0)');
+  ctx.beginPath();ctx.moveTo(dotA.x,dotA.y);ctx.lineTo(dotB.x,dotB.y);ctx.strokeStyle=g1;ctx.lineWidth=5+lineFlash*6;ctx.stroke();ctx.restore();
+  const g2=ctx.createLinearGradient(dotA.x,0,dotB.x,0);
+  g2.addColorStop(0,'rgba(192,132,252,0)');g2.addColorStop(.25,`rgba(192,132,252,${.65+lineFlash*.3})`);g2.addColorStop(.75,`rgba(240,171,252,${.65+lineFlash*.3})`);g2.addColorStop(1,'rgba(240,171,252,0)');
+  ctx.beginPath();ctx.moveTo(dotA.x,dotA.y);ctx.lineTo(dotB.x,dotB.y);ctx.strokeStyle=g2;ctx.lineWidth=1.5;ctx.stroke();
+}
+function drawBead(t){
+  const bt=(t*.22)%1,bx=dotA.x+(dotB.x-dotA.x)*bt,by=dotA.y+(dotB.y-dotA.y)*bt;
+  const bg=ctx.createRadialGradient(bx,by,0,bx,by,9);bg.addColorStop(0,'rgba(255,255,255,.95)');bg.addColorStop(1,'rgba(192,132,252,0)');
+  ctx.beginPath();ctx.arc(bx,by,9,0,Math.PI*2);ctx.fillStyle=bg;ctx.fill();
+}
+function drawDot(d,idx,t){
+  const pulse=1+Math.sin(t*1.4+idx*1.3)*.13;
+  const c=idx===0?'rgba(240,171,252,':'rgba(192,132,252,';
+  const hg=ctx.createRadialGradient(d.x,d.y,0,d.x,d.y,34*pulse);
+  hg.addColorStop(0,c+'.28)');hg.addColorStop(1,'rgba(0,0,0,0)');
+  ctx.beginPath();ctx.arc(d.x,d.y,34*pulse,0,Math.PI*2);ctx.fillStyle=hg;ctx.fill();
+  const dg=ctx.createRadialGradient(d.x,d.y,0,d.x,d.y,11);
+  dg.addColorStop(0,'rgba(255,255,255,1)');dg.addColorStop(.4,c+'1)');dg.addColorStop(1,'rgba(0,0,0,0)');
+  ctx.beginPath();ctx.arc(d.x,d.y,11,0,Math.PI*2);ctx.fillStyle=dg;ctx.fill();
+  ctx.save();ctx.font=`300 ${Math.max(11,Math.min(14,W*.022))}px 'DM Sans'`;ctx.fillStyle='rgba(241,233,255,.5)';ctx.textAlign='center';ctx.fillText(d.label,d.x,d.y-22);ctx.restore();
+}
+function drawMemStars(t){
+  memStars.forEach(s=>{
+    if(s.r<5)s.r+=.13;if(s.alpha<1)s.alpha+=.016;
+    const g=.5+Math.sin(t*2.1+s.x*.05)*.45;
+    const sg=ctx.createRadialGradient(s.x,s.y,0,s.x,s.y,s.r*3.5);
+    sg.addColorStop(0,`rgba(255,238,140,${s.alpha*g})`);sg.addColorStop(.5,`rgba(252,211,77,${s.alpha*g*.5})`);sg.addColorStop(1,'rgba(0,0,0,0)');
+    ctx.beginPath();ctx.arc(s.x,s.y,s.r*3.5,0,Math.PI*2);ctx.fillStyle=sg;ctx.fill();
+    ctx.beginPath();ctx.arc(s.x,s.y,s.r*.55,0,Math.PI*2);ctx.fillStyle=`rgba(255,252,220,${s.alpha})`;ctx.fill();
+  });
+}
+function drawParts(){
+  particles=particles.filter(p=>{
+    p.x+=p.vx;p.y+=p.vy;p.vx*=.93;p.vy*=.93;p.life-=.038;if(p.life<=0)return false;
+    ctx.globalAlpha=p.life;ctx.beginPath();ctx.arc(p.x,p.y,2.5*p.life,0,Math.PI*2);ctx.fillStyle=p.col;ctx.fill();ctx.globalAlpha=1;return true;
+  });
+}
+function startRain(){raining=true;rain=[];for(let i=0;i<130;i++)rain.push({x:Math.random()*W,y:Math.random()*H,sp:2.8+Math.random()*3,len:10+Math.random()*10,a:.04+Math.random()*.22});}
+function stopRain(){raining=false;rain=[];}
+function drawRain(){
+  ctx.save();rain.forEach(r=>{r.y+=r.sp;if(r.y>H+r.len){r.y=-r.len;r.x=Math.random()*W;}ctx.beginPath();ctx.moveTo(r.x,r.y);ctx.lineTo(r.x+1.5,r.y+r.len);ctx.strokeStyle=`rgba(170,170,240,${r.a})`;ctx.lineWidth=.7;ctx.stroke();});ctx.restore();
+}
+
+/* ══════════════════════════════
+   GATE 1 — TENSION
+══════════════════════════════ */
+function startTension(){
+  phase='tension';startRain();show('tension');hide('hint');
+  setTimeout(()=>show('tTxt'),500);
+  setTimeout(()=>{show('holdBtn');show('tSub');setupHold();},1800);
+}
+function setupHold(){
+  const hb=document.getElementById('holdBtn'),hf=document.getElementById('holdFill');
+  function startH(){holdOn=true;holdTimer=0;holdIv=setInterval(()=>{holdTimer+=50;hf.style.height=Math.min(100,(holdTimer/3000)*100)+'%';if(holdTimer>=3000){clearInterval(holdIv);finishTension();}},50);}
+  function stopH(){if(!holdOn)return;holdOn=false;holdTimer=0;clearInterval(holdIv);hf.style.height='0%';}
+  hb.addEventListener('mousedown',startH);
+  hb.addEventListener('touchstart',e=>{e.preventDefault();startH();},{passive:false});
+  document.addEventListener('mouseup',stopH);
+  document.addEventListener('touchend',stopH);
+}
+function finishTension(){
+  phase='main';
+  const tt=document.getElementById('tTxt');tt.classList.remove('v');
+  setTimeout(()=>{tt.textContent="But we didn't.";tt.classList.add('v');},700);
+  setTimeout(()=>{stopRain();hide('tension');show('hint');setHint("Keep going — you're over halfway there");},3000);
+}
+
+/* ══════════════════════════════
+   GATE 2 — BREATH SYNC
+══════════════════════════════ */
+function startBreath(){
+  phase='breath';show('breathScene');hide('hint');
+  setTimeout(()=>{
+    const bt=document.getElementById('bTitle');bt.textContent='Close your eyes for a moment.\nNow breathe with me.';bt.classList.add('v');
+    setTimeout(()=>{show('breathRing');show('bSub');breathTaps=0;document.getElementById('bCount').textContent='3';runBreathAnim();},800);
+  },400);
+}
+function runBreathAnim(){
+  const inner=document.getElementById('bInner');
+  let t=0;
+  function tick(){
+    t+=.018;
+    const s=.8+Math.sin(t)*.55;
+    inner.style.transform=`scale(${s})`;
+    inner.style.boxShadow=s>1.2?`0 0 ${20+s*20}px rgba(192,132,252,${.3+s*.2})`:'none';
+    breathPeak=s>1.22;
+    breathAnimFrame=requestAnimationFrame(tick);
+  }
+  tick();
+  document.getElementById('breathRing').addEventListener('click',onBreathTap);
+  document.getElementById('breathRing').addEventListener('touchend',e=>{e.preventDefault();onBreathTap();},{passive:false});
+}
+function onBreathTap(){
+  if(phase!=='breath')return;
+  if(!breathPeak){
+    const inner=document.getElementById('bInner');inner.style.boxShadow='0 0 20px rgba(255,80,80,.4)';setTimeout(()=>inner.style.boxShadow='',500);return;
+  }
+  breathTaps++;burst(W/2,H/2,'rgba(192,132,252,.9)');
+  document.getElementById('bCount').textContent=breathTaps>=3?'✦':(3-breathTaps)+'';
+  if(breathTaps>=3){cancelAnimationFrame(breathAnimFrame);finishBreath();}
+}
+function finishBreath(){
+  phase='main';
+  const bt=document.getElementById('bTitle');bt.classList.remove('v');
+  setTimeout(()=>{bt.textContent="Even from here,\nI breathe a little easier because of you.";bt.classList.add('v');},400);
+  setTimeout(()=>{hide('breathScene');show('hint');setHint("Keep closing the distance");},3200);
+}
+
+/* ══════════════════════════════
+   GATE 3 — WHISPERS
+══════════════════════════════ */
+function startWhisper(){
+  phase='whisper';show('whisperScene');hide('hint');
+  toast("Catch the whispers before they disappear…",4000);
+  whisperCaught=0;
+  spawnAllWhispers();
+}
+function spawnAllWhispers(){
+  const shuffled=[...C.whispers].sort(()=>Math.random()-.5);
+  shuffled.forEach((msg,i)=>setTimeout(()=>spawnWhisper(msg),i*1300));
+}
+function spawnWhisper(msg){
+  if(phase!=='whisper')return;
+  const el=document.createElement('div');el.className='whisperBubble';el.textContent=msg;
+  const y=H*.2+Math.random()*H*.55;const dur=5500+Math.random()*3000;
+  el.style.top=y+'px';el.style.left='-20px';el.style.opacity='0';
+  document.getElementById('whisperScene').appendChild(el);
+  let startTime=null,caught=false;
+  function drift(ts){
+    if(!startTime)startTime=ts;const prog=(ts-startTime)/dur;
+    if(prog>=1||caught)return;
+    el.style.left=(prog*(W+200)-20)+'px';
+    const a=Math.min(1,prog*5)*(prog>.75?(1-prog)/.25:1);
+    el.style.opacity=(a*.9)+'';
+    requestAnimationFrame(drift);
+  }
+  requestAnimationFrame(drift);
+  function catchIt(){if(caught)return;caught=true;el.classList.add('caught');whisperCaught++;burst(parseFloat(el.style.left)+100,y,'rgba(240,171,252,.9)');setTimeout(()=>el.remove(),600);if(whisperCaught>=3)setTimeout(finishWhisper,800);}
+  el.addEventListener('click',catchIt);
+  el.addEventListener('touchend',e=>{e.preventDefault();catchIt();},{passive:false});
+  setTimeout(()=>{if(!caught)el.remove();setTimeout(checkWhispers,300);},dur+200);
+}
+function checkWhispers(){
+  if(phase!=='whisper')return;
+  if(document.querySelectorAll('.whisperBubble').length===0&&whisperCaught<3){
+    const need=3-whisperCaught;C.whispers.slice(0,need+1).forEach((m,i)=>setTimeout(()=>spawnWhisper(m),i*1400));
+  }
+}
+function finishWhisper(){
+  phase='main';document.querySelectorAll('.whisperBubble').forEach(b=>b.remove());hide('whisperScene');
+  toast("You caught them. You always do.",3000);
+  setTimeout(()=>{show('hint');setHint("Almost there — keep going");},1000);
+}
+
+/* ══════════════════════════════
+   GATE 4 — CONSTELLATION
+══════════════════════════════ */
+const cc3=document.getElementById('constellationCanvas'),c3x=cc3.getContext('2d');
+function startConstellation(){
+  phase='constellation';
+  while(memStars.length<C.memories.length)spawnStar();
+  show('constellationScene');hide('hint');
+  setTimeout(()=>{
+    show('cTitle');
+    setTimeout(()=>{
+      show('cSub');
+      cc3.width=innerWidth;cc3.height=innerHeight;cc3.classList.add('on');
+      cStarsCopy=memStars.map(s=>({x:s.x,y:s.y,connected:false}));
+      cVisited=[];cIsDown=false;cDrawPath=[];
+      cc3.addEventListener('mousedown',cDown);cc3.addEventListener('mousemove',cMove);cc3.addEventListener('mouseup',cUp);
+      cc3.addEventListener('touchstart',cTDown,{passive:false});cc3.addEventListener('touchmove',cTMove,{passive:false});cc3.addEventListener('touchend',cTUp,{passive:false});
+      requestAnimationFrame(drawConst);
+    },800);
+  },400);
+}
+function cDown(e){cIsDown=true;cDrawPath=[{x:e.clientX,y:e.clientY}];cHit(e.clientX,e.clientY);}
+function cMove(e){if(!cIsDown)return;cDrawPath.push({x:e.clientX,y:e.clientY});cHit(e.clientX,e.clientY);}
+function cUp(){cIsDown=false;cDrawPath=[];}
+function cTDown(e){e.preventDefault();cIsDown=true;const t=e.touches[0];cDrawPath=[{x:t.clientX,y:t.clientY}];cHit(t.clientX,t.clientY);}
+function cTMove(e){e.preventDefault();if(!cIsDown)return;const t=e.touches[0];cDrawPath.push({x:t.clientX,y:t.clientY});cHit(t.clientX,t.clientY);}
+function cTUp(e){e.preventDefault();cIsDown=false;cDrawPath=[];}
+function cHit(px,py){
+  cStarsCopy.forEach(s=>{
+    if(s.connected)return;
+    if(Math.sqrt((px-s.x)**2+(py-s.y)**2)<38){s.connected=true;cVisited.push({x:s.x,y:s.y});burst(s.x,s.y,'rgba(252,211,77,.9)');if(cVisited.length>=cStarsCopy.length)setTimeout(finishConst,700);}
+  });
+}
+function drawConst(){
+  c3x.clearRect(0,0,cc3.width,cc3.height);
+  if(cVisited.length>1){
+    c3x.save();c3x.shadowColor='rgba(192,132,252,.6)';c3x.shadowBlur=12;c3x.strokeStyle='rgba(192,132,252,.55)';c3x.lineWidth=1.5;
+    c3x.beginPath();c3x.moveTo(cVisited[0].x,cVisited[0].y);cVisited.forEach((v,i)=>{if(i>0)c3x.lineTo(v.x,v.y);});c3x.stroke();c3x.restore();
+  }
+  if(cIsDown&&cDrawPath.length>1){
+    c3x.save();c3x.strokeStyle='rgba(240,171,252,.28)';c3x.lineWidth=2;c3x.lineCap='round';
+    c3x.beginPath();c3x.moveTo(cDrawPath[0].x,cDrawPath[0].y);cDrawPath.slice(1).forEach(p=>c3x.lineTo(p.x,p.y));c3x.stroke();c3x.restore();
+  }
+  cStarsCopy.forEach(s=>{
+    const r=s.connected?9:5,col=s.connected?'rgba(252,211,77,':'rgba(200,160,255,';
+    const sg=c3x.createRadialGradient(s.x,s.y,0,s.x,s.y,r*3);sg.addColorStop(0,col+'.9)');sg.addColorStop(1,'rgba(0,0,0,0)');
+    c3x.beginPath();c3x.arc(s.x,s.y,r*3,0,Math.PI*2);c3x.fillStyle=sg;c3x.fill();
+    c3x.beginPath();c3x.arc(s.x,s.y,r*.5,0,Math.PI*2);c3x.fillStyle=col+'1)';c3x.fill();
+  });
+  if(phase==='constellation')requestAnimationFrame(drawConst);
+}
+function finishConst(){
+  phase='main';
+  // Remove constellation canvas events before hiding
+  cc3.removeEventListener('mousedown',cDown);cc3.removeEventListener('mousemove',cMove);cc3.removeEventListener('mouseup',cUp);
+  cc3.removeEventListener('touchstart',cTDown);cc3.removeEventListener('touchmove',cTMove);cc3.removeEventListener('touchend',cTUp);
+  cc3.classList.remove('on');
+  c3x.clearRect(0,0,cc3.width,cc3.height);
+  hide('constellationScene');hide('cSub');
+  toast("Our constellation. Only we know what it means.",4000);
+  setTimeout(()=>{show('hint');setHint("The distance is almost gone — close it");},600);
+}
+
+/* ══════════════════════════════
+   MEMORY MODAL
+══════════════════════════════ */
+function openMem(i){const m=C.memories[i%C.memories.length];document.getElementById('mTitle').textContent=m.title;document.getElementById('mBody').textContent=m.body;show('mem');}
+document.getElementById('mClose').addEventListener('click',()=>hide('mem'));
+
+/* ══════════════════════════════
+   CLIMAX → FINAL → EPILOGUE
+══════════════════════════════ */
+function climax(){
+  phase='climax';mc.classList.remove('on');
+  // Hide tooltip and disable mousemove so it never appears over final text
+  document.getElementById('dtt').style.display='none';
+  mc.removeEventListener('mousemove',onCMove);
+  mc.removeEventListener('click',onCClick);
+  mc.removeEventListener('touchend',onCTouch);
+  const rx=ctx.createRadialGradient(W/2,H/2,0,W/2,H/2,W*.55);
+  rx.addColorStop(0,'rgba(255,255,255,1)');rx.addColorStop(.12,'rgba(240,171,252,.85)');rx.addColorStop(.45,'rgba(192,132,252,.3)');rx.addColorStop(1,'rgba(0,0,0,0)');
+  ctx.fillStyle=rx;ctx.fillRect(0,0,W,H);
+  document.getElementById('sunrise').classList.add('on');
+  document.getElementById('hud').style.opacity='0';
+  document.getElementById('hint').style.opacity='0';
+  document.getElementById('progress').style.width='100%';
+  setTimeout(()=>{
+    mc.style.display='none';show('final');
+    typeEl('fL1',C.finalMsg,52,()=>setTimeout(()=>typeEl('fL2',C.walkingMsg,46),400));
+    document.getElementById('nextBtn').addEventListener('click',showEpi);
+  },1900);
+}
+function showEpi(){
+  launchConfetti();
+  const fs=document.getElementById('final');fs.style.transition='opacity 1.5s ease';fs.style.opacity='0';
+  setTimeout(()=>{fs.classList.remove('v');fs.style.opacity='';show('epilogue');typeEl('eMsg',C.epilogueMsg,24);},1500);
+}
+
+/* ══════════════════════════════
+   CONFETTI
+══════════════════════════════ */
+const cfc=document.getElementById('confettiCanvas'),cfx=cfc.getContext('2d');
+let confetti=[];
+function launchConfetti(){
+  cfc.width=innerWidth;cfc.height=innerHeight;confetti=[];
+  const cols=['#c084fc','#f0abfc','#fcd34d','#fb923c','#f9a8d4','#a5f3fc','#fff'];
+  for(let i=0;i<140;i++)confetti.push({x:Math.random()*cfc.width,y:-20-Math.random()*80,vx:(Math.random()-.5)*3,vy:2.5+Math.random()*3.5,r:3+Math.random()*5,rot:Math.random()*360,rv:(Math.random()-.5)*6,col:cols[Math.floor(Math.random()*cols.length)],rect:Math.random()>.4});
+  tickConf();
+}
+function tickConf(){
+  cfx.clearRect(0,0,cfc.width,cfc.height);
+  confetti=confetti.filter(p=>{p.x+=p.vx;p.y+=p.vy;p.rot+=p.rv;if(p.y>cfc.height+20)return false;cfx.save();cfx.translate(p.x,p.y);cfx.rotate(p.rot*Math.PI/180);cfx.fillStyle=p.col;if(p.rect)cfx.fillRect(-p.r,-p.r/2,p.r*2,p.r);else{cfx.beginPath();cfx.arc(0,0,p.r,0,Math.PI*2);cfx.fill();}cfx.restore();return true;});
+  if(confetti.length)requestAnimationFrame(tickConf);
+}
+
+/* ══════════════════════════════
+   RESIZE
+══════════════════════════════ */
+window.addEventListener('resize',()=>{
+  initBg();if(phase!=='intro')sizeCanvas();
+  cfc.width=innerWidth;cfc.height=innerHeight;
+  if(cc3.classList.contains('on')){cc3.width=innerWidth;cc3.height=innerHeight;}
+});
+
+/* ══════════════════════════════
+   BOOT
+══════════════════════════════ */
+initBg();drawBg();bootIntro();startCuteChars();
+</script>
+</body>
+</html>
